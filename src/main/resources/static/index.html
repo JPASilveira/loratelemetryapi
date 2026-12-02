@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoRa IoT Telemetry | IFRS &bull; Ciência e Tecnologia II</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            850: '#151f32',
+                            900: '#0f172a',
+                            950: '#0b1120'
+                        },
+                        brand: {
+                            cyan: '#38bdf8',
+                            emerald: '#4ade80',
+                            amber: '#facc15',
+                            indigo: '#818cf8',
+                            rose: '#fb7185'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16x16.png">
+    <link rel="manifest" href="img/site.webmanifest">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css?v=1.0.5">
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans selection:bg-sky-500 selection:text-white transition-colors duration-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 lg:px-8 py-2 sm:py-2.5 transition-colors duration-200 shadow-[0_2px_12px_-3px_rgba(0,0,0,0.06)] dark:shadow-none">
+        <div class="max-w-7xl mx-auto flex flex-col gap-2 sm:gap-2.5">
+            
+            <!-- Row 1: Brand / IFRS Logo + Gateway Status Badge -->
+            <div class="flex items-center justify-between gap-2 sm:gap-3 w-full">
+                
+                <!-- Brand / IFRS Logo -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0 min-w-0">
+                    <div class="h-10 px-2 sm:px-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center shadow-xs shrink-0" title="Instituto Federal do Rio Grande do Sul">
+                        <svg id="ifrsLogo" class="h-7 w-auto shrink-0" viewBox="0 0 248 335" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo IFRS">
+                            <path fill="#ca2027" d="m35.5 5.99c-2.2 0.42-6.25 1.75-9 2.97-2.75 1.21-6.76 3.63-8.9 5.37-2.15 1.74-5.13 4.97-6.62 7.17-1.49 2.2-3.71 6.7-4.94 10-1.82 4.91-2.16 7.54-1.86 14.5 0.31 7.01 0.92 9.64 3.51 15 1.94 4.01 5.09 8.32 8.23 11.25 2.79 2.61 7.67 5.99 10.83 7.5 5.09 2.43 6.9 2.75 15.75 2.75 9.02 0 10.63-0.29 16.4-3 4.35-2.04 8.21-4.92 12.05-9 3.63-3.86 6.5-8.14 8.05-12 1.88-4.67 2.42-7.88 2.44-14.5 0.02-7.39-0.37-9.35-3.01-15-1.66-3.58-5.03-8.68-7.48-11.34-2.57-2.8-6.98-6.06-10.45-7.74-3.3-1.6-8.48-3.37-11.5-3.93-3.02-0.55-6.4-0.96-7.5-0.89-1.1 0.07-3.8 0.46-6 0.89z"/>
+                            <path fill="#349a46" d="m178.46 10.01c-1.13 0.48-2.59 1.8-3.25 2.93-0.87 1.48-1.22 10.35-1.24 31.31-0.04 27.88 0.06 29.38 2 32l2.03 2.75c61.75 0 62.02-0.02 64.46-2.25l2.46-2.25c0.07-53.12-0.22-60.82-1.17-61.83-0.69-0.73-2.26-1.85-3.5-2.5-1.58-0.82-10.84-1.15-31-1.11-15.81 0.04-29.67 0.46-30.79 0.95zm-1.96 168.44l-2.41 2.46-0.09 60.09 5 5c60.73 0 61.02-0.02 63.46-2.25l2.46-2.25v-61c-4.9-4.48-5.18-4.5-35.47-4.5h-30.54zm-165.94 82.62l-2.75 2.07c0.14 62.25 0.15 62.36 2.41 64.58 2.25 2.21 2.6 2.23 32.53 2.25l30.25 0.03 5-6v-60l-5-5c-58.49 0-59.81 0.08-62.44 2.07zm82.94 0.38l-2.41 2.45-0.09 61.1 5 5h60.09l4.91-5v-61l-5-5h-60.09zm0-250l-2.41 2.45c-0.09 59.79-0.01 61.18 1.91 63.09 1.91 1.91 3.33 2 33 2 29.66 0 31.08-0.09 33-2 1.91-1.91 2-3.33 2-32.5v-30.5l-5-5h-60.09zm-83.5 82.55c-1.92 1.91-2 3.33-2 33 0 29.66 0.08 31.08 2 33 1.91 1.91 3.33 2 32.54 2h30.55l4.91-5v-60l-5-5c-59.67 0-61.09 0.08-63 2zm82.97 0.31l-2.36 2.32 0.39 60.37 5 5h60.09l4.91-5c0.06-58.13-0.03-59.63-1.97-62.25l-2.03-2.75h-61.66zm-82.98 83.68c-1.92 1.92-2 3.34-2 33 0 29.67 0.08 31.09 2 33 1.91 1.91 3.33 2 32.54 2h30.55l4.91-5v-60l-5-5c-59.67 0-61.09 0.09-63 2zm82.99 0.19c-2.01 2.12-2.08 3.15-2.06 32.75 0.02 30.47 0.02 30.57 2.29 32.79 2.25 2.21 2.6 2.23 32.57 2.25l30.3 0.02 4.91-5c0.07-58.13-0.03-59.62-1.97-62.25l-2.03-2.75c-61.52 0-61.95 0.03-64.01 2.19z"/>
+                        </svg>
+                    </div>
+                    <div class="h-10 flex flex-col justify-center min-w-0">
+                        <div class="flex items-center gap-1.5 sm:gap-2 leading-none">
+                            <h1 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white tracking-tight leading-none">LoRa Telemetry</h1>
+                            <span class="inline-flex items-center text-[9px] sm:text-[10px] font-bold tracking-wider uppercase px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/20 leading-none shrink-0">IFRS</span>
+                        </div>
+                        <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-none mt-1 whitespace-nowrap"><span class="hidden sm:inline">Ciência e Tecnologia II &bull; </span>Gateway ESP32</p>
+                    </div>
+                </div>
+
+                <!-- Gateway Status Badge (high-contrast styling in light mode) -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Desktop Gateway Status Badge -->
+                    <div id="gatewayStatusBadge" class="h-10 hidden md:flex items-center gap-2 px-3.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 shadow-xs shrink-0 transition-colors">
+                        <span id="gatewayStatusDot" class="w-2.5 h-2.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0"></span>
+                        <span id="gatewayStatusText" class="whitespace-nowrap leading-none font-medium">Gateway Offline</span>
+                    </div>
+
+                    <!-- Mobile Gateway Status -->
+                    <div id="gatewayStatusMobile" class="md:hidden h-10 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-800/80 dark:text-slate-300 border border-slate-200 dark:border-slate-700/60 shadow-xs shrink-0 transition-colors">
+                        <span class="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0"></span>
+                        <span class="whitespace-nowrap leading-none font-medium">Offline</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: Navigation & Quick Actions on the left, Filters on the right -->
+            <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2 sm:gap-3 pt-2 sm:pt-2.5 border-t border-slate-200/80 dark:border-slate-800/80">
+                
+                <!-- Left Side: Navigation & Quick Actions (horizontally scrollable on mobile) -->
+                <div class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0 sm:overflow-visible sm:flex-wrap">
+                    <!-- Section 1: Navigation Tabs (Telemetry vs. Analysis Methodology) -->
+                    <nav class="h-10 flex items-center p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/60 shadow-xs shrink-0" aria-label="Navegação Principal">
+                        <button id="navTabDashboard" class="h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-300 border border-slate-200 dark:border-slate-700 shadow-xs transition-all cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-chart-line text-sky-600 dark:text-sky-400 text-xs"></i>
+                            <span>Telemetria</span>
+                        </button>
+                        <button id="navTabMethodology" class="h-8 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-slate-700/50 border border-transparent transition-all cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-brain text-amber-600 dark:text-amber-400 text-xs"></i>
+                            <span><span class="inline sm:hidden">Metodologia</span><span class="hidden sm:inline">Como Funcionam as Análises</span></span>
+                        </button>
+                    </nav>
+
+                    <!-- Section 2: Quick Actions & Tools -->
+                    <div class="h-10 flex items-center p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/60 shadow-xs gap-0.5 shrink-0" aria-label="Ações Rápidas">
+                        <!-- Live Stream Toggle -->
+                        <button id="liveToggleBtn" class="h-8 flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all shadow-xs cursor-pointer whitespace-nowrap">
+                            <span class="relative flex h-2 w-2 shrink-0">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            <span>Ao Vivo</span>
+                        </button>
+
+                        <!-- Export CSV Button -->
+                        <button id="btnExportCsv" title="Exportar para CSV com Filtro por Datas" class="h-8 flex items-center gap-1.5 px-2 sm:px-3 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-200/60 dark:hover:bg-slate-700/50 border border-transparent transition-all cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-file-csv text-sky-600 dark:text-sky-400 text-xs"></i>
+                            <span class="hidden sm:inline">Exportar</span>
+                        </button>
+
+                        <!-- Refresh Button -->
+                        <button id="btnRefresh" title="Recarregar Dados" class="h-8 flex items-center gap-1.5 px-2 sm:px-2.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/50 border border-transparent transition-all cursor-pointer whitespace-nowrap">
+                            <i class="fa-solid fa-rotate text-xs"></i>
+                            <span class="hidden sm:inline">Atualizar</span>
+                        </button>
+
+                        <!-- Light / Dark Mode Toggle Button -->
+                        <button id="themeToggleBtn" title="Alternar Modo Claro / Escuro" class="h-8 flex items-center gap-1.5 px-2 sm:px-2.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/50 border border-transparent transition-all cursor-pointer whitespace-nowrap">
+                            <i id="themeToggleIcon" class="fa-solid fa-moon text-amber-500 text-xs"></i>
+                            <span id="themeToggleText" class="hidden sm:inline">Tema</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Side: Device and Time-Range Filters -->
+                <div class="flex items-center justify-end shrink-0 w-full lg:w-auto">
+                    <div class="h-10 flex items-center p-1 bg-slate-100/90 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700/60 shadow-xs gap-1 w-full lg:w-auto">
+                        <!-- Device Filter -->
+                        <div class="relative min-w-0 flex-1 lg:min-w-[170px] lg:flex-initial h-8">
+                            <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
+                                <i class="fa-solid fa-microchip text-[11px]"></i>
+                            </div>
+                            <select id="deviceSelect" class="w-full h-8 pl-7 pr-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 transition-colors cursor-pointer appearance-none shadow-xs leading-none truncate">
+                                <option value="">Todos os Dispositivos</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                            </div>
+                        </div>
+
+                        <!-- Time Range Filter -->
+                        <div class="relative min-w-0 flex-1 lg:min-w-[125px] lg:flex-initial h-8">
+                            <select id="timeRangeSelect" class="w-full h-8 pl-2.5 pr-6 bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-700/80 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 transition-colors cursor-pointer appearance-none shadow-xs leading-none truncate">
+                                <option value="1h">Última 1 hora</option>
+                                <option value="6h">Últimas 6 horas</option>
+                                <option value="24h" selected>Últimas 24 horas</option>
+                                <option value="7d">Últimos 7 dias</option>
+                                <option value="all">Todo Histórico</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
+                                <i class="fa-solid fa-chevron-down text-[9px]"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto w-full px-3 sm:px-4 lg:px-8 py-3.5 sm:py-5 flex-1">
+
+        <!-- Tab View 1: Telemetry Dashboard -->
+        <div id="viewDashboard" class="space-y-4 sm:space-y-5 fade-in">
+
+        <!-- Top Status Sub-bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2 pb-0.5">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <span id="totalPacketsBadge" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-mono text-slate-700 dark:text-slate-300 shadow-sm text-[11px] sm:text-xs">
+                    <i class="fa-solid fa-database text-[10px] text-sky-500"></i>
+                    <span>Total Pacotes: <b id="totalPacketsCount" class="text-slate-900 dark:text-white">0</b></span>
+                </span>
+                <span id="lastPacketTimestamp" class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs">
+                    <i class="fa-regular fa-clock text-[10px]"></i>
+                    <span>Último pacote: <span id="lastSeenVal" class="font-medium text-slate-700 dark:text-slate-200">Aguardando dados...</span></span>
+                </span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] sm:text-xs">
+                <span>Conexão SSE:</span>
+                <span id="sseStatusBadge" class="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Conectando</span>
+            </div>
+        </div>
+
+        <!-- 6 KPI Metric Cards Grid -->
+        <section class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5">
+            
+            <!-- KPI 1: Temperature -->
+            <div class="glass-card rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden" id="cardTemp">
+                <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Temperatura</span>
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-rose-500/10 text-rose-500 dark:text-rose-400 flex items-center justify-center">
+                        <i class="fa-solid fa-temperature-half text-xs sm:text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-0.5 sm:my-1">
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpiTempCurrent" class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">--</span>
+                        <span class="text-xs font-medium text-slate-400">°C</span>
+                    </div>
+                </div>
+                <div class="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Mín: <b id="kpiTempMin" class="text-slate-700 dark:text-slate-200">--</b></span>
+                    <span>Máx: <b id="kpiTempMax" class="text-slate-700 dark:text-slate-200">--</b></span>
+                    <span>Méd: <b id="kpiTempAvg" class="text-slate-700 dark:text-slate-200">--</b></span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Humidity -->
+            <div class="glass-card rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden" id="cardHum">
+                <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Umidade</span>
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-sky-500/10 text-sky-500 dark:text-sky-400 flex items-center justify-center">
+                        <i class="fa-solid fa-droplet text-xs sm:text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-0.5 sm:my-1">
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpiHumCurrent" class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">--</span>
+                        <span class="text-xs font-medium text-slate-400">%</span>
+                    </div>
+                </div>
+                <div class="space-y-1.5 pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+                    <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div id="humProgressBar" class="bg-sky-500 dark:bg-sky-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                        <span>Mín: <b id="kpiHumMin" class="text-slate-700 dark:text-slate-200">--</b></span>
+                        <span>Máx: <b id="kpiHumMax" class="text-slate-700 dark:text-slate-200">--</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3: Atmospheric Pressure -->
+            <div class="glass-card rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden" id="cardPres">
+                <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pressão</span>
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 flex items-center justify-center">
+                        <i class="fa-solid fa-gauge-high text-xs sm:text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-0.5 sm:my-1">
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpiPresCurrent" class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">--</span>
+                        <span class="text-xs font-medium text-slate-400">hPa</span>
+                    </div>
+                </div>
+                <div class="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                    <span id="kpiPresStatus" class="font-medium text-indigo-600 dark:text-indigo-300">Barômetro</span>
+                    <span>Méd: <b id="kpiPresAvg" class="text-slate-700 dark:text-slate-200">--</b></span>
+                </div>
+            </div>
+
+            <!-- KPI 4: LoRa Signal (Link Health) -->
+            <div class="glass-card rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden" id="cardLora">
+                <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sinal LoRa</span>
+                    <span id="kpiLoraBadge" class="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">--</span>
+                </div>
+                <div class="my-0.5 sm:my-1">
+                    <div class="flex items-baseline gap-1.5 sm:gap-2">
+                        <div>
+                            <span id="kpiRssiCurrent" class="text-lg sm:text-xl lg:text-2xl font-bold text-slate-900 dark:text-white">--</span>
+                            <span class="text-[9px] sm:text-[10px] text-slate-400">dBm</span>
+                        </div>
+                        <div class="text-slate-400 dark:text-slate-600">/</div>
+                        <div>
+                            <span id="kpiSnrCurrent" class="text-sm sm:text-base font-semibold text-slate-700 dark:text-slate-300">--</span>
+                            <span class="text-[9px] sm:text-[10px] text-slate-400">dB</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>RSSI: <b id="kpiRssiAvg" class="text-slate-700 dark:text-slate-200">--</b></span>
+                    <span>SNR: <b id="kpiSnrAvg" class="text-slate-700 dark:text-slate-200">--</b></span>
+                </div>
+            </div>
+
+            <!-- KPI 5: Power & Battery -->
+            <div class="glass-card rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden" id="cardPower">
+                <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Energia</span>
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center">
+                        <i class="fa-solid fa-battery-three-quarters text-xs sm:text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-0.5 sm:my-1">
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpiBatteryVoltage" class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">--</span>
+                        <span class="text-xs font-medium text-slate-400">V</span>
+                    </div>
+                </div>
+                <div class="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Consumo:</span>
+                    <span class="font-mono text-slate-700 dark:text-slate-200"><b id="kpiCurrentmA">--</b> mA</span>
+                </div>
+            </div>
+
+            <!-- KPI 6: Audio Peak -->
+            <div class="glass-card rounded-xl p-3 sm:p-4 flex flex-col justify-between relative overflow-hidden" id="cardAudio">
+                <div class="flex items-center justify-between mb-1.5 sm:mb-2">
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pico Acústico</span>
+                    <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-purple-500/10 text-purple-500 dark:text-purple-400 flex items-center justify-center">
+                        <i class="fa-solid fa-volume-high text-xs sm:text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-0.5 sm:my-1">
+                    <div class="flex items-baseline gap-1">
+                        <span id="kpiAudioCurrent" class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">--</span>
+                        <span class="text-xs font-medium text-slate-400" title="Amplitude de Pico PCM (INMP441)">pico</span>
+                    </div>
+                </div>
+                <div class="pt-1.5 sm:pt-2 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+                    <span>Máx: <b id="kpiAudioMax" class="text-slate-700 dark:text-slate-200">--</b></span>
+                    <span>Méd: <b id="kpiAudioAvg" class="text-slate-700 dark:text-slate-200">--</b></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Automated Analysis & Diagnostics Section -->
+        <section class="glass-card rounded-xl p-4 sm:p-5 relative overflow-hidden">
+            <div class="flex items-start sm:items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800 gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-500 dark:text-sky-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-brain text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h2 class="font-bold text-sm text-slate-900 dark:text-slate-100 truncate sm:whitespace-normal">
+                            Análises Automáticas &amp; Diagnósticos Inteligentes
+                        </h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate sm:whitespace-normal">Processamento analítico contínuo dos vetores de sensores e enlace RF</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0 self-start sm:self-center">
+                    <div class="hidden xl:flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        <i class="fa-solid fa-calculator text-xs text-sky-500"></i>
+                        <span>Cálculos: Magnus-Tetens &bull; Cinemática &bull; Margem RF</span>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/20 shrink-0 shadow-xs">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Em Tempo Real
+                    </span>
+                </div>
+            </div>
+
+            <!-- Diagnostics Grid (4 Cards with Tags at Top Right) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                
+                <!-- Diagnostic 1: Dew Point & Climate -->
+                <div class="bg-white/70 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm">
+                    <div>
+                        <!-- Header with title on left and tag at top right without overlapping -->
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-temperature-arrow-down text-rose-500 dark:text-rose-400"></i>
+                                Ponto de Orvalho &amp; Clima
+                            </span>
+                            <span id="diagDewBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shrink-0">--</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Ponto de Orvalho:</span>
+                                <span class="font-mono font-bold text-slate-900 dark:text-slate-100" id="diagDewPoint">-- °C</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Margem Condensação:</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagCondensationMargin">-- °C</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Sensação Térmica:</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagHeatIndex">-- °C</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="diagDewDesc" class="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/60 pt-2 leading-relaxed">
+                        Aguardando dados ambientais...
+                    </p>
+                    <button type="button" data-jump="sec-dew-point" class="btn-jump-methodology mt-2 pt-1 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-medium flex items-center justify-between w-full group cursor-pointer">
+                        <span>Como funciona o cálculo?</span>
+                        <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                    </button>
+                </div>
+
+                <!-- Diagnostic 2: LoRa RF Quality & Fade Margin -->
+                <div class="bg-white/70 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm">
+                    <div>
+                        <!-- Header with title on left and tag at top right without overlapping -->
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-tower-cell text-sky-500 dark:text-sky-400"></i>
+                                Diagnóstico RF LoRa
+                            </span>
+                            <span id="diagLoraBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shrink-0">--</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Margem Desvanecimento:</span>
+                                <span class="font-mono font-bold text-slate-900 dark:text-slate-100" id="diagFadeMargin">-- dB</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Desvio Oscilador:</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagFreqError">-- Hz</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Perda de Pacotes Est.:</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagPacketLossEst">-- %</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="diagLoraDesc" class="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/60 pt-2 leading-relaxed">
+                        Aguardando pacotes de rádio...
+                    </p>
+                    <button type="button" data-jump="sec-rf-lora" class="btn-jump-methodology mt-2 pt-1 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-medium flex items-center justify-between w-full group cursor-pointer">
+                        <span>Como funciona o cálculo?</span>
+                        <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                    </button>
+                </div>
+
+                <!-- Diagnostic 3: MPU-9250 Kinematics & Vibration -->
+                <div class="bg-white/70 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm">
+                    <div>
+                        <!-- Header with title on left and tag at top right without overlapping -->
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-atom text-emerald-500 dark:text-emerald-400"></i>
+                                Dinâmica MPU-9250
+                            </span>
+                            <span id="diagMotionBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shrink-0">--</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Vetor Aceleração |A|:</span>
+                                <span class="font-mono font-bold text-slate-900 dark:text-slate-100" id="diagAccelMagnitude">-- g</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Desvio Gravitacional:</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagGravityDeviation">-- g</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Inclinação (Tilt):</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagTiltAngle">--°</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="diagMotionDesc" class="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/60 pt-2 leading-relaxed">
+                        Aguardando dados inerciais...
+                    </p>
+                    <button type="button" data-jump="sec-kinematics" class="btn-jump-methodology mt-2 pt-1 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-medium flex items-center justify-between w-full group cursor-pointer">
+                        <span>Como funciona o cálculo?</span>
+                        <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                    </button>
+                </div>
+
+                <!-- Diagnostic 4: Power & Battery State of Charge -->
+                <div class="bg-white/70 dark:bg-slate-900/70 border border-slate-200/90 dark:border-slate-800/80 rounded-xl p-4 flex flex-col justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-sm">
+                    <div>
+                        <!-- Header with title on left and tag at top right without overlapping -->
+                        <div class="flex items-start justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-semibold text-slate-800 dark:text-slate-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bolt text-amber-500 dark:text-amber-400"></i>
+                                Potência &amp; Carga
+                            </span>
+                            <span id="diagPowerBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shrink-0">--</span>
+                        </div>
+                        <div class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Potência Instantânea:</span>
+                                <span class="font-mono font-bold text-slate-900 dark:text-slate-100" id="diagInstantPower">-- mW</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Nível Estimado (SoC):</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagBatterySoC">-- %</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500 dark:text-slate-400">Perfil Acústico:</span>
+                                <span class="font-mono text-slate-800 dark:text-slate-200" id="diagAudioProfile">Silencioso</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p id="diagPowerDesc" class="mt-3 text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200/80 dark:border-slate-800/60 pt-2 leading-relaxed">
+                        Aguardando leituras de alimentação...
+                    </p>
+                    <button type="button" data-jump="sec-power" class="btn-jump-methodology mt-2 pt-1 border-t border-slate-200/60 dark:border-slate-800/60 text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-700 dark:hover:text-sky-300 font-medium flex items-center justify-between w-full group cursor-pointer">
+                        <span>Como funciona o cálculo?</span>
+                        <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section (Grid Layout) -->
+        <section class="space-y-4">
+            
+            <!-- Row 1: Chart 1 (Dual-Axis Environment) + Chart 2 (Pressure) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+                
+                <!-- Chart 1: Environment -->
+                <div class="glass-card rounded-xl p-3 sm:p-5 pb-4 relative min-w-0 cursor-pointer">
+                    <div class="flex items-center justify-between mb-2 sm:mb-4 gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                            <i class="fa-solid fa-cloud-sun text-sky-500 dark:text-sky-400 text-xs sm:text-sm shrink-0"></i>
+                            <h2 class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">Evolução Ambiental (Temperatura &amp; Umidade)</h2>
+                        </div>
+                        <span class="text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">Série Temporal</span>
+                    </div>
+                    <div id="chartEnvironment" class="h-72 sm:h-80 w-full min-w-0"></div>
+                </div>
+
+                <!-- Chart 2: Atmospheric Pressure -->
+                <div class="glass-card rounded-xl p-3 sm:p-5 pb-4 relative min-w-0 cursor-pointer">
+                    <div class="flex items-center justify-between mb-2 sm:mb-4 gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                            <i class="fa-solid fa-compass text-indigo-500 dark:text-indigo-400 text-xs sm:text-sm shrink-0"></i>
+                            <h2 class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">Pressão Atmosférica Barométrica</h2>
+                        </div>
+                        <span class="text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">hPa</span>
+                    </div>
+                    <div id="chartPressure" class="h-72 sm:h-80 w-full min-w-0"></div>
+                </div>
+            </div>
+
+            <!-- Row 2: Chart 3 (MPU-9250 Motion) + Chart 4 (LoRa RF Diagnostics) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+                
+                <!-- Chart 3: MPU-9250 Motion -->
+                <div class="glass-card rounded-xl p-3 sm:p-5 pb-4 relative min-w-0 cursor-pointer">
+                    <div class="flex items-center justify-between mb-2 sm:mb-4 gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                            <i class="fa-solid fa-arrows-up-down-left-right text-emerald-500 dark:text-emerald-400 text-xs sm:text-sm shrink-0"></i>
+                            <h2 class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">Cinemática MPU-9250 (Aceleração)</h2>
+                        </div>
+                        <span class="text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">g (m/s²)</span>
+                    </div>
+                    <div id="chartMotion" class="h-72 sm:h-80 w-full min-w-0"></div>
+                </div>
+
+                <!-- Chart 4: LoRa Diagnostics -->
+                <div class="glass-card rounded-xl p-3 sm:p-5 pb-4 relative min-w-0 cursor-pointer">
+                    <div class="flex items-center justify-between mb-2 sm:mb-4 gap-2">
+                        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                            <i class="fa-solid fa-signal text-amber-500 dark:text-amber-400 text-xs sm:text-sm shrink-0"></i>
+                            <h2 class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">Diagnóstico LoRa (RSSI &amp; SNR)</h2>
+                        </div>
+                        <span class="text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">Qualidade RF</span>
+                    </div>
+                    <div id="chartLora" class="h-72 sm:h-80 w-full min-w-0"></div>
+                </div>
+            </div>
+
+            <!-- Row 3: Chart 5 (Acoustic Noise Peaks) -->
+            <div class="glass-card rounded-xl p-3 sm:p-5 pb-4 relative min-w-0 cursor-pointer">
+                <div class="flex items-center justify-between mb-2 sm:mb-4 gap-2">
+                    <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                        <i class="fa-solid fa-wave-square text-purple-500 dark:text-purple-400 text-xs sm:text-sm shrink-0"></i>
+                        <h2 class="font-semibold text-xs sm:text-sm text-slate-800 dark:text-slate-200 truncate">Picos Acústicos / Amplitude Sonora</h2>
+                    </div>
+                    <span class="text-[10px] sm:text-xs text-slate-400 font-mono shrink-0">Microfone MEMS</span>
+                </div>
+                <div id="chartAudio" class="h-64 sm:h-72 w-full min-w-0"></div>
+            </div>
+        </section>
+
+        <!-- Data Table Section -->
+        <section class="glass-card rounded-xl p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 gap-3 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-sky-500 text-sm"></i>
+                    <h2 class="font-semibold text-sm text-slate-800 dark:text-slate-200">Registros Brutos Recebidos</h2>
+                    <span id="tableRecordCount" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">0</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        <span>Exibir:</span>
+                        <select id="tableLimitSelect" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-slate-800 dark:text-slate-200 focus:outline-none shadow-sm">
+                            <option value="25">25</option>
+                            <option value="50" selected>50</option>
+                            <option value="100">100</option>
+                            <option value="200">200</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsive Table Container -->
+            <div class="overflow-x-auto mt-3">
+                <table class="w-full text-left text-xs whitespace-nowrap">
+                    <thead class="bg-slate-100 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 font-medium border-b border-slate-200 dark:border-slate-800">
+                        <tr>
+                            <th class="py-2.5 px-3">Data / Hora (Local)</th>
+                            <th class="py-2.5 px-3">Dispositivo</th>
+                            <th class="py-2.5 px-3">Gateway MAC</th>
+                            <th class="py-2.5 px-3 text-center">Pacote</th>
+                            <th class="py-2.5 px-3 text-right">Temp (°C)</th>
+                            <th class="py-2.5 px-3 text-right">Umid (%)</th>
+                            <th class="py-2.5 px-3 text-right">Pressão (hPa)</th>
+                            <th class="py-2.5 px-3 text-center">MPU (X, Y, Z)</th>
+                            <th class="py-2.5 px-3 text-right">Áudio Peak</th>
+                            <th class="py-2.5 px-3 text-right">Bateria</th>
+                            <th class="py-2.5 px-3 text-right">Consumo</th>
+                            <th class="py-2.5 px-3 text-center">LoRa (RSSI / SNR)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="telemetryTableBody" class="divide-y divide-slate-200 dark:divide-slate-800/60 text-slate-700 dark:text-slate-300 font-mono">
+                        <tr>
+                            <td colspan="12" class="py-8 text-center text-slate-400 dark:text-slate-500">
+                                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Carregando registros...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        </div> <!-- End #viewDashboard -->
+
+        <!-- Tab View 2: Scientific Methodology & Analytics Explanations -->
+        <div id="viewMethodology" class="hidden space-y-6 fade-in">
+            
+            <!-- Academic Title Banner -->
+            <div class="glass-card rounded-2xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
+                                Fundamentação Teórica
+                            </span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">IFRS &bull; DCT II</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                            Como Funcionam as Análises &amp; Metodologia
+                        </h2>
+                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
+                            Detalhamento das equações físico-químicas, modelos matemáticos, limiares estocásticos e algoritmos contínuos aplicados ao processamento da telemetria de sensores IoT e rádio LoRa a 433 MHz.
+                        </p>
+                    </div>
+                    <button type="button" id="btnBackToDashboard" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white shadow-sm shadow-sky-600/30 transition-all cursor-pointer shrink-0">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span>Voltar ao Dashboard</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Legal Disclaimer -->
+            <div class="rounded-2xl p-5 sm:p-6 bg-amber-500/10 border-2 border-amber-500/30 dark:border-amber-500/40 relative overflow-hidden shadow-sm">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                        <i class="fa-solid fa-scale-balanced text-lg"></i>
+                    </div>
+                    <div class="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-bold text-amber-700 dark:text-amber-400">
+                                Aviso Legal &amp; Isenção Formal de Responsabilidade (Disclaimer)
+                            </h3>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 dark:text-amber-300">
+                                Fins Acadêmicos
+                            </span>
+                        </div>
+                        <p class="leading-relaxed">
+                            O presente sistema, incluindo o motor de análises preditivas, estimativas de condensação, diagnósticos de radiofrequência e dinâmicas inerciais, foi desenvolvido como parte do projeto de pesquisa e extensão da disciplina de <strong>Desenvolvimento de Ciência e Tecnologia II</strong> no <strong>Instituto Federal do Rio Grande do Sul (IFRS)</strong>, sob autoria de <strong>João Pedro Almeida da Silveira</strong>.
+                        </p>
+                        <ul class="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-300 pl-1 leading-relaxed">
+                            <li><strong>Natureza Experimental:</strong> As inferências baseiam-se em aproximações matemáticas discretas sobre sinais amostrados por nós sensores experimentais (ESP32, AHT20/BMP280, MPU-9250 e transceptores Semtech LLCC68 a 433 MHz).</li>
+                            <li><strong>Ausência de Certificação Metrológica:</strong> As métricas, alertas e diagnósticos calculados <strong>NÃO constituem laudos técnicos metrológicos oficiais</strong>, calibrações credenciadas por órgãos de metrologia legal (como INMETRO/RBC), tampouco certificações industriais de segurança de máquinas (NR-12 ou equivalentes).</li>
+                            <li><strong>Isenção Total de Danos:</strong> O autor, orientadores e o IFRS isentam-se formal e integralmente de qualquer responsabilidade civil, operacional, patrimonial ou securitária por decisões, paralisações, acidentes ou perdas financeiras resultantes direta ou indiretamente do uso dessas inferências em cenários comerciais ou industriais críticos sem instrumentação primária homologada.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Methodology Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <!-- Section 1: Hygrometry & Dew Point (Magnus-Tetens) -->
+                <article id="sec-dew-point" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-500 dark:text-rose-400 flex items-center justify-center">
+                                <i class="fa-solid fa-temperature-arrow-down text-sm"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">1. Higrometria &amp; Ponto de Orvalho (Equação de Magnus-Tetens)</h3>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full">AHT20 / BMP280</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        A temperatura do ponto de orvalho ($T_d$) é a temperatura em que o vapor d'água presente no ar atmosférico condensa na mesma taxa em que evapora, saturando o ar a 100% de umidade relativa sob pressão constante. O cálculo utiliza a formulação de <strong>Magnus-Tetens</strong>, padrão recomendado pela Organização Meteorológica Mundial (WMO):
+                    </p>
+
+                    <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs math-block text-slate-800 dark:text-slate-200 space-y-1.5">
+                        <div class="text-sky-600 dark:text-sky-400 font-semibold">// Coeficiente intermediário &alpha;(T, RH):</div>
+                        <div>&alpha;(T, RH) = (a &bull; T) / (b + T) + ln(RH / 100)</div>
+                        <div class="text-sky-600 dark:text-sky-400 font-semibold pt-1">// Ponto de Orvalho T_d (&deg;C):</div>
+                        <div>T_d = (b &bull; &alpha;(T, RH)) / (a - &alpha;(T, RH))</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Onde: a = 17.27, b = 237.7 &deg;C para a faixa de -40 &deg;C a +50 &deg;C.</div>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                        <h4 class="font-semibold text-slate-900 dark:text-white">Margem de Condensação e Proteção Eletrônica:</h4>
+                        <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 font-mono text-[11px]">
+                            &Delta;T = T_ambiente - T_d
+                        </div>
+                        <ul class="list-disc list-inside space-y-1 pl-1 text-[11px] text-slate-600 dark:text-slate-400">
+                            <li><strong class="text-rose-600 dark:text-rose-400">&Delta;T &le; 2.5 &deg;C: Risco Crítico de Condensação.</strong> Alta probabilidade de precipitação de gotículas sobre a placa de circuito impresso (PCB) e terminais metálicos, acelerando corrosão galvânica e curto-circuitos na linha de 3.3V/5V.</li>
+                            <li><strong class="text-amber-600 dark:text-amber-400">2.5 &deg;C &lt; &Delta;T &le; 5.0 &deg;C: Alerta de Umidade Elevada.</strong> Superfícies frias podem atingir o ponto de orvalho em caso de queda brusca de temperatura.</li>
+                            <li><strong class="text-emerald-600 dark:text-emerald-400">&Delta;T &gt; 5.0 &deg;C: Condição Segura.</strong> Ar com margem segura de absorção de vapor.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Section 2: LoRa RF Diagnostics & Link Budget -->
+                <article id="sec-rf-lora" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-500 dark:text-sky-400 flex items-center justify-center">
+                                <i class="fa-solid fa-tower-cell text-sm"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">2. Diagnóstico RF LoRa &amp; Orçamento de Enlace</h3>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-sky-600 dark:text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full">Semtech LLCC68 (433 MHz)</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        A camada física LoRa (Chirp Spread Spectrum a 433 MHz) possui imunidade a ruídos devido ao ganho de processamento. A integridade do enlace rádio é diagnosticada através de três parâmetros fundamentais:
+                    </p>
+
+                    <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs math-block text-slate-800 dark:text-slate-200 space-y-1.5">
+                        <div class="text-sky-600 dark:text-sky-400 font-semibold">// Margem de Desvanecimento (Fade Margin - FM):</div>
+                        <div>FM = RSSI - Sensibilidade_Teórica (dB)</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Sensibilidade típica para SF9 / BW 125 kHz &approx; -129 dBm (ou &approx; -123 dBm em SF7).</div>
+                        <div class="text-sky-600 dark:text-sky-400 font-semibold pt-1">// Estimativa de Perda de Pacotes (%):</div>
+                        <div>Loss = max(0, 1 - (Pacotes_Recebidos / &Delta;PacketId_Sequencial)) &bull; 100</div>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                        <h4 class="font-semibold text-slate-900 dark:text-white">Interpretação da Margem de Desvanecimento:</h4>
+                        <ul class="list-disc list-inside space-y-1 pl-1 text-[11px] text-slate-600 dark:text-slate-400">
+                            <li><strong class="text-emerald-600 dark:text-emerald-400">FM &ge; 20 dB: Enlace Excelente.</strong> Ampla reserva de ganho para superar obstruções, chuvas torrenciais e desvanecimento multipercurso.</li>
+                            <li><strong class="text-sky-600 dark:text-sky-400">10 dB &le; FM &lt; 20 dB: Enlace Estável / Bom.</strong> Comunicação segura para telemetria contínua.</li>
+                            <li><strong class="text-amber-600 dark:text-amber-400">0 dB &le; FM &lt; 10 dB: Enlace Marginal.</strong> Vulnerável a perdas de pacotes com variações ambientais.</li>
+                            <li><strong class="text-rose-600 dark:text-rose-400">FM &lt; 0 dB: Abaixo da Sensibilidade Nominal.</strong> O pacote é decodificado abaixo do ruído térmico graças ao ganho de espalhamento com SNR negativo (até -12.5 dB em SF9).</li>
+                        </ul>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                            <strong>Freq Error:</strong> O desvio em Hz indica o desalinhamento térmico do oscilador a cristal (XTAL) entre o transmissor e o gateway receptor.
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Section 3: Tri-axial Kinematics (MPU-9250) -->
+                <article id="sec-kinematics" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 flex items-center justify-center">
+                                <i class="fa-solid fa-atom text-sm"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">3. Cinemática Triaxial &amp; Dinâmica Inercial (MPU-9250)</h3>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">MEMS 9-DoF</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        A unidade de medição inercial (IMU) MPU-9250 fornece acelerações ortogonais ($A_x, A_y, A_z$). A partir destes vetores, o algoritmo extrai o estado dinâmico da estrutura monitorada:
+                    </p>
+
+                    <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs math-block text-slate-800 dark:text-slate-200 space-y-1.5">
+                        <div class="text-emerald-600 dark:text-emerald-400 font-semibold">// Módulo do Vetor de Aceleração Resultante |A| (g):</div>
+                        <div>|A| = &radic;(A_x&sup2; + A_y&sup2; + A_z&sup2;)</div>
+                        <div class="text-emerald-600 dark:text-emerald-400 font-semibold pt-1">// Desvio Gravitacional Estático &Delta;g (g):</div>
+                        <div>&Delta;g = ||A| - 1.0|</div>
+                        <div class="text-emerald-600 dark:text-emerald-400 font-semibold pt-1">// Ângulo de Inclinação (Tilt Angle &theta;):</div>
+                        <div>&theta; = arccos(A_z / |A|) &bull; (180 / &pi;)</div>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                        <h4 class="font-semibold text-slate-900 dark:text-white">Limiares de Decisão Mecânica:</h4>
+                        <ul class="list-disc list-inside space-y-1 pl-1 text-[11px] text-slate-600 dark:text-slate-400">
+                            <li><strong class="text-slate-800 dark:text-slate-200">&Delta;g &le; 0.15 g: Estável / Repouso.</strong> Força resultante coincide com a gravidade terrestre ($9.80665\text{ m/s}^2$).</li>
+                            <li><strong class="text-amber-600 dark:text-amber-400">0.15 g &lt; &Delta;g &le; 0.40 g: Vibração Mecânica Contínua.</strong> Indica oscilação gerada por motores elétricos, bombas, ventos ou esteiras industriais.</li>
+                            <li><strong class="text-rose-600 dark:text-rose-400">&Delta;g &gt; 0.40 g ou |A| &gt; 1.4 g: Impacto / Choque Mecânico.</strong> Sinaliza solavancos, colisão ou movimentação abrupta da estrutura física.</li>
+                            <li><strong>Tilt &theta; &gt; 25&deg;:</strong> Alerta de desvio de prumo ou tombamento acidental do gabinete do dispositivo.</li>
+                        </ul>
+                    </div>
+                </article>
+
+                <!-- Section 4: Power & Battery State of Charge (SoC) -->
+                <article id="sec-power" class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 dark:text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-bolt text-sm"></i>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-900 dark:text-white">4. Gestão Energética &amp; Estado de Carga (SoC da Bateria)</h3>
+                        </div>
+                        <span class="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full">INA219 / Li-Ion</span>
+                    </div>
+
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                        A autonomia do nó autônomo é estimada monitorando a curva de descarga não linear da célula eletroquímica sob carga e corrente consumida em repouso e transmissão:
+                    </p>
+
+                    <div class="p-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs math-block text-slate-800 dark:text-slate-200 space-y-1.5">
+                        <div class="text-amber-600 dark:text-amber-400 font-semibold">// Potência Instantânea Consumida (P):</div>
+                        <div>P = V_bat &bull; I_mA (miliwatts - mW)</div>
+                        <div class="text-amber-600 dark:text-amber-400 font-semibold pt-1">// Estimativa de Estado de Carga (State-of-Charge - SoC %):</div>
+                        <div>SoC = clamp(0, 100, ((V_bat - 3.0) / (4.2 - 3.0)) &bull; 100)</div>
+                        <div class="text-[11px] text-slate-500 dark:text-slate-400">Faixa nominal de 3.0V (0% de carga) a 4.2V (100% de carga).</div>
+                    </div>
+
+                    <div class="space-y-2 text-xs text-slate-700 dark:text-slate-300">
+                        <h4 class="font-semibold text-slate-900 dark:text-white">Alerta de Brownout do Microcontrolador:</h4>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                            O microcontrolador ESP32 requer tensão de alimentação mínima de 3.0V no regulador LDO (ex.: AMS1117 / ME6211). Quando a tensão da bateria desce abaixo de <strong>3.3V</strong>, o sistema aciona o alerta de <strong>Carga Baixa</strong> para prevenir reinicializações repetitivas por subtensão (<em>Brownout Detector</em>).
+                        </p>
+                        <h4 class="font-semibold text-slate-900 dark:text-white pt-1">Monitoramento Acústico MEMS (INMP441 via I2S):</h4>
+                        <p class="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                            O microfone digital MEMS INMP441 opera a uma taxa de 44,1 kHz transferindo blocos PCM de 24 bits via DMA pelo canal I2S dedicado. O valor de pico de amplitude amostrado (&gt; 2500) indica eventos acústicos transitórios anômalos ou ruído de maquinaria pesada.
+                        </p>
+                    </div>
+                </article>
+            </div>
+        </div> <!-- End #viewMethodology -->
+    </main>
+
+    <!-- Custom CSV Export Modal with Date Range Selection -->
+    <div id="exportModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-200">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-5 text-left transform transition-all">
+            
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                        <i class="fa-solid fa-file-csv text-base"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-slate-900 dark:text-white">Exportar Registros de Telemetria (CSV)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Download estruturado conforme padrão RFC-4180</p>
+                    </div>
+                </div>
+                <button type="button" id="exportModalCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form Body -->
+            <div class="space-y-4 text-xs">
+                
+                <!-- Target Device Selection -->
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        <i class="fa-solid fa-microchip mr-1 text-sky-500"></i> Dispositivo Selecionado
+                    </label>
+                    <select id="exportModalDevice" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 shadow-xs">
+                        <option value="">Todos os Dispositivos (Global)</option>
+                    </select>
+                </div>
+
+                <!-- Export Filter Mode (Quick vs Custom Date Range) -->
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        <i class="fa-regular fa-calendar-days mr-1 text-sky-500"></i> Modo de Filtro de Período
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="exportModeQuickBtn" class="px-3 py-2 rounded-lg font-semibold text-xs border border-sky-500 bg-sky-50 dark:bg-sky-500/20 text-sky-700 dark:text-sky-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                            <span>Período Rápido</span>
+                        </button>
+                        <button type="button" id="exportModeCustomBtn" class="px-3 py-2 rounded-lg font-medium text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                            <i class="fa-regular fa-calendar-check"></i>
+                            <span>Por Intervalo de Datas</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Container 1: Quick Preset Selection -->
+                <div id="exportQuickContainer" class="space-y-2">
+                    <label class="block font-medium text-slate-600 dark:text-slate-400">Janela de Tempo Relativa:</label>
+                    <select id="exportQuickSelect" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 shadow-xs">
+                        <option value="1h">Última 1 hora</option>
+                        <option value="6h">Últimas 6 horas</option>
+                        <option value="24h" selected>Últimas 24 horas</option>
+                        <option value="7d">Últimos 7 dias</option>
+                        <option value="30d">Últimos 30 dias</option>
+                        <option value="all">Todo Histórico do Banco</option>
+                    </select>
+                </div>
+
+                <!-- Container 2: Custom Date Range Selection (Initially hidden) -->
+                <div id="exportCustomContainer" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                Data / Hora Inicial (De):
+                            </label>
+                            <input type="datetime-local" id="exportDateFrom" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 font-mono shadow-xs">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                                Data / Hora Final (Até):
+                            </label>
+                            <input type="datetime-local" id="exportDateTo" class="w-full px-2.5 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 font-mono shadow-xs">
+                        </div>
+                    </div>
+                    <!-- Quick shortcut pills for custom dates -->
+                    <div class="flex items-center gap-1.5 pt-1">
+                        <span class="text-[10px] text-slate-500 dark:text-slate-400">Atalhos:</span>
+                        <button type="button" id="btnShortcutToday" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[10px] hover:border-sky-500 transition-colors cursor-pointer">Hoje</button>
+                        <button type="button" id="btnShortcutYesterday" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[10px] hover:border-sky-500 transition-colors cursor-pointer">Ontem</button>
+                        <button type="button" id="btnShortcutWeek" class="px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[10px] hover:border-sky-500 transition-colors cursor-pointer">Últimos 7 dias</button>
+                    </div>
+                </div>
+
+                <!-- Record Limit Selection -->
+                <div>
+                    <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        <i class="fa-solid fa-list-ol mr-1 text-sky-500"></i> Limite Máximo de Registros
+                    </label>
+                    <select id="exportModalLimit" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 shadow-xs">
+                        <option value="1000">1.000 registros</option>
+                        <option value="5000">5.000 registros</option>
+                        <option value="10000" selected>10.000 registros (Padrão)</option>
+                        <option value="25000">25.000 registros</option>
+                        <option value="50000">50.000 registros (Máximo)</option>
+                    </select>
+                </div>
+
+                <!-- Informational Box -->
+                <div class="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 border border-sky-200/80 dark:border-sky-800/60 text-[11px] text-sky-800 dark:text-sky-300 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-sky-500 mt-0.5"></i>
+                    <span>O arquivo CSV é gerado com formatação RFC-4180 em codificação UTF-8, incluindo todas as 17 métricas ambientais, inerciais, acústicas e de RF.</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div class="flex items-center justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+                <button type="button" id="exportModalCancelBtn" class="px-4 py-2 rounded-lg font-medium text-xs bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="button" id="exportModalSubmitBtn" class="flex items-center gap-1.5 px-4 py-2 rounded-lg font-semibold text-xs bg-sky-600 hover:bg-sky-500 text-white shadow-sm shadow-sky-600/30 transition-all cursor-pointer">
+                    <i class="fa-solid fa-download"></i>
+                    <span>Baixar Arquivo CSV</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/70 py-6 px-4 text-center text-xs text-slate-500 dark:text-slate-400 space-y-2 transition-colors duration-200">
+        <p class="font-medium text-slate-700 dark:text-slate-300">
+            Trabalho de Desenvolvimento de Ciência e Tecnologia II &bull; <strong class="text-slate-900 dark:text-white">João Pedro Almeida da Silveira</strong>
+        </p>
+        <p class="text-slate-500 dark:text-slate-500">
+            Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Sul (IFRS) &bull; Ecossistema IoT LoRa &bull; Java 25 &bull; MongoDB
+        </p>
+        <div class="flex items-center justify-center gap-2 pt-1 text-slate-500 dark:text-slate-400 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sky-600 dark:text-sky-400">
+                <i class="fa-brands fa-github text-xs"></i> Open Source Project
+            </span>
+            <span class="text-slate-400 dark:text-slate-500">&bull; Código-fonte aberto e livre para a comunidade acadêmica</span>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Dashboard Logic -->
+    <script src="js/dashboard.js?v=1.0.5"></script>
+</body>
+</html>

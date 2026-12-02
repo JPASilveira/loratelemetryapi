@@ -1,0 +1,72 @@
+services:
+  app:
+    image: devjsilveira/lora-telemetry-api:latest
+    restart: unless-stopped
+    mem_limit: 330m
+    mem_reservation: 160m
+    memswap_limit: 640m
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_MONGODB_URI: mongodb://mongodb:27017/lora_telemetry?maxPoolSize=10&minPoolSize=1&maxIdleTimeMS=60000
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/lora_telemetry?maxPoolSize=10&minPoolSize=1&maxIdleTimeMS=60000
+      TELEMETRY_API_KEY: ${TELEMETRY_API_KEY:-YOUR_FIXED_API_KEY_SECRET_TOKEN}
+      JAVA_OPTS: "-XX:+UseSerialGC -Xms32m -Xmx144m -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=32m -XX:+ClassUnloading -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=20 -Xss256k -Djava.security.egd=file:/dev/./urandom"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:$${SERVER_PORT:-8080}/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mongodb:
+    image: mongo:7.0
+    restart: unless-stopped
+    mem_limit: 380m
+    mem_reservation: 180m
+    memswap_limit: 700m
+    command: ["mongod", "--wiredTigerCacheSizeGB", "0.25", "--quiet", "--bind_ip_all"]
+    environment:
+      MONGO_INITDB_DATABASE: lora_telemetry
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/27017' || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mongo-express:
+    image: mongo-express:latest
+    profiles: ["debug"]
+    restart: unless-stopped
+    mem_limit: 128m
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongodb:27017
+      ME_CONFIG_BASICAUTH: "true"
+      ME_CONFIG_BASICAUTH_USERNAME: ${ME_USERNAME:-admin}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_PASSWORD:-change_me}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongodb_data:
+    driver: local

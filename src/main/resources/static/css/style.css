@@ -1,0 +1,293 @@
+/* LoRa IoT Dashboard Custom Styles */
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+html.dark ::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 4px;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Light mode scrollbar */
+html:not(.dark) ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+html:not(.dark) ::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Hide scrollbars for mobile horizontal scroll rows */
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Pulsing indicators */
+@keyframes pulse-glow-green {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(74, 222, 128, 0);
+    }
+}
+
+@keyframes pulse-glow-red {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(248, 113, 113, 0);
+    }
+}
+
+.status-dot-online {
+    animation: pulse-glow-green 2s infinite;
+}
+
+.status-dot-offline {
+    animation: pulse-glow-red 2s infinite;
+}
+
+/* Glassmorphism & Card styling with Light/Dark transitions */
+.glass-card {
+    transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+html.dark .glass-card {
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+html.dark .glass-card:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.6);
+}
+
+html:not(.dark) .glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05);
+}
+
+html:not(.dark) .glass-card:hover {
+    border-color: rgba(14, 165, 233, 0.4);
+    box-shadow: 0 10px 25px -3px rgba(15, 23, 42, 0.1);
+}
+
+/* ApexCharts Container & SVG Responsiveness */
+.apexcharts-canvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto;
+    overflow: visible !important;
+}
+
+.apexcharts-canvas svg {
+    overflow: visible !important;
+}
+
+/* Ensure chart container gives full clearance and never clips bottom X-axis text */
+[id^="chart"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    position: relative;
+    overflow: visible !important;
+}
+
+/* Ensure active or hovered chart card rises above siblings */
+.glass-card:hover,
+.glass-card.chart-active {
+    z-index: 25;
+}
+
+/* Toolbar Options: Hidden by default, displayed ONLY when tapping/clicking a chart */
+.apexcharts-toolbar {
+    position: absolute !important;
+    top: 6px !important;
+    right: 8px !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 30 !important;
+    border-radius: 8px !important;
+    padding: 3px 6px !important;
+    display: flex !important;
+    gap: 4px !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    visibility: hidden !important;
+    transform: translateY(-4px);
+    transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease !important;
+}
+
+/* Show toolbar options ONLY when chart card is explicitly activated by tapping/clicking */
+.glass-card.chart-active .apexcharts-toolbar {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    visibility: visible !important;
+    transform: translateY(0);
+}
+
+html.dark .apexcharts-toolbar {
+    background: rgba(15, 23, 42, 0.95) !important;
+    border: 1px solid rgba(51, 65, 85, 0.9) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+}
+
+html:not(.dark) .apexcharts-toolbar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border: 1px solid rgba(203, 213, 225, 0.9) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+}
+
+.apexcharts-toolbar svg {
+    width: 14px !important;
+    height: 14px !important;
+    transition: fill 0.15s ease;
+}
+
+html.dark .apexcharts-toolbar svg {
+    fill: #94a3b8 !important;
+}
+
+html.dark .apexcharts-toolbar svg:hover {
+    fill: #38bdf8 !important;
+}
+
+html:not(.dark) .apexcharts-toolbar svg {
+    fill: #64748b !important;
+}
+
+html:not(.dark) .apexcharts-toolbar svg:hover {
+    fill: #0284c7 !important;
+}
+
+/* Tooltip tweaks for dark and light */
+.apexcharts-tooltip {
+    z-index: 9999 !important;
+    pointer-events: none !important;
+}
+
+html.dark .apexcharts-tooltip.apexcharts-theme-dark {
+    background: #0f172a !important;
+    border: 1px solid #334155 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+    border-radius: 8px !important;
+}
+
+html.dark .apexcharts-tooltip-title {
+    background: #1e293b !important;
+    border-bottom: 1px solid #334155 !important;
+    font-family: inherit !important;
+    font-weight: 600 !important;
+}
+
+html:not(.dark) .apexcharts-tooltip.apexcharts-theme-light {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15) !important;
+    border-radius: 8px !important;
+}
+
+html:not(.dark) .apexcharts-tooltip-title {
+    background: #f8fafc !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    font-family: inherit !important;
+    font-weight: 600 !important;
+}
+
+/* Value flash animation on SSE reception */
+@keyframes highlight-flash {
+    0% {
+        background-color: rgba(56, 189, 248, 0.35);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.flash-update {
+    animation: highlight-flash 1.2s ease-out;
+}
+
+/* Light Theme Header Enhancements */
+html:not(.dark) header {
+    background-color: rgba(255, 255, 255, 0.98) !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    box-shadow: 0 4px 18px -4px rgba(15, 23, 42, 0.06);
+}
+
+html:not(.dark) .header-select {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #1e293b;
+}
+
+html:not(.dark) .header-select:hover {
+    background-color: #ffffff;
+    border-color: #94a3b8;
+}
+
+/* Light Theme Gateway Status Badge Enhancements */
+html:not(.dark) #gatewayStatusBadge,
+html:not(.dark) #gatewayStatusMobile {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+    color: #334155;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+html:not(.dark) #gatewayStatusBadge.bg-emerald-50,
+html:not(.dark) #gatewayStatusMobile.bg-emerald-50 {
+    background-color: #ecfdf5 !important;
+    border-color: #a7f3d0 !important;
+    color: #047857 !important;
+}
+
+/* Methodology Math Block Styling */
+.math-block {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    letter-spacing: -0.01em;
+}
+
+/* Smooth view transitions */
+.fade-in {
+    animation: fadeIn 0.25s ease-in-out forwards;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

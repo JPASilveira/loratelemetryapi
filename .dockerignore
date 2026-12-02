@@ -1,0 +1,8 @@
+.git
+.gitignore
+.gradle
+.idea
+build
+*.log
+*.tmp
+.DS_Store

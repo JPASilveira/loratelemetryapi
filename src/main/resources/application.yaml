@@ -1,0 +1,31 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 20
+      min-spare: 2
+    max-connections: 200
+    accept-count: 50
+
+spring:
+  application:
+    name: lora-telemetry-api
+  mongodb:
+    uri: ${SPRING_MONGODB_URI:${SPRING_DATA_MONGODB_URI:mongodb://mongodb:27017/lora_telemetry?maxPoolSize=10&minPoolSize=1&maxIdleTimeMS=60000}}
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:${SPRING_MONGODB_URI:mongodb://mongodb:27017/lora_telemetry?maxPoolSize=10&minPoolSize=1&maxIdleTimeMS=60000}}
+      auto-index-creation: true
+
+telemetry:
+  security:
+    api-key: ${TELEMETRY_API_KEY:YOUR_FIXED_API_KEY_SECRET_TOKEN}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
